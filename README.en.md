@@ -1,12 +1,12 @@
 [中文](README.md) | [English](README.en.md)
 
-# Voice Stack — Local ASR + Kokoro TTS + Voice Hub
+# Voice Stack — a local voice skill for DSH
 
-A local speech stack for Windows: **speech-to-text (ASR) → text → text-to-speech (TTS)**, plus a web dashboard that ties the two together.
-All three services bind to `127.0.0.1` only; audio and text never leave the machine.
+A local voice skill for **DeepSeek Harness (DSH)**: it packages the full audio → text → speech pipeline behind ready-to-use commands.
+Under the hood are three local services (ASR, Kokoro TTS, Voice Hub), all bound to `127.0.0.1`; audio and text never leave the machine.
 
 ```
-Browser / your app
+DSH skill / browser / your app
         │
         ├── HTTP ──► Voice Hub     :8790   (dashboard + /api proxy)
         │                 │
@@ -16,22 +16,44 @@ Browser / your app
         └── or call the ASR / TTS HTTP APIs directly
 ```
 
-## Layout
+## What the skill can do
+
+- Check whether ASR / TTS / Hub are online and which one is missing
+- Transcribe audio files
+- Dictate with the microphone and return text when you stop speaking
+- Synthesize text to speech, or play it directly
+- Re-voice an audio clip (ASR → TTS)
+- Switch ASR engines and list available voices
+- Produce diagnostics and troubleshooting hints when a service misbehaves
+
+See `.dsh/skills/voice-stack/SKILL.md` for commands, parameters, and response formats.
+
+## Skill layout
+
+| Path | Purpose |
+|---|---|
+| `.dsh/skills/voice-stack/SKILL.md` | Skill entry point: frontmatter, capabilities, invocation rules |
+| `.dsh/skills/voice-stack/references/` | API and operations references for ASR / TTS / Hub |
+| `.dsh/skills/voice-stack/scripts/voice.mjs` | Unified CLI: `status` / `asr` / `listen` / `tts` / `say` / `pipeline` / `engines` / `voices` |
+| `.dsh/skills/voice-stack/scripts/serve.ps1` | Start/stop the three local services |
+
+## Using it as a skill
+
+Open the repository root as a DSH workspace; DSH discovers `.dsh/skills/voice-stack/` automatically and lists it as `voice-stack`.
+
+To use it in another workspace, copy the whole `voice-stack/` directory into that workspace's `.dsh/skills/` (create the directory if needed). The three services still need to be running on their default ports; alternatively, bring this repository along.
+
+The skill itself does not load models; it calls the three local services over HTTP. Start them first as described in Quick start.
+
+## The three services behind it
 
 | Path | Contents | Runtime |
 |---|---|---|
 | `ASR/ASR API/` | Local STT service, `stt_server.py`, pluggable engines (SenseVoice / whisper.cpp / Volcano Doubao) | Python 3.10+, no third-party dependencies |
 | `TTS/kokoro-tts-api-main/` | Kokoro-82M-v1.1-zh speech synthesis API (FastAPI + PyTorch), including a Node gateway | Python 3.10+, Node.js 18+ |
 | `hub/` | Voice Hub: web dashboard that proxies both backends | Node.js 18+, no dependencies |
-| `.dsh/skills/voice-stack/` | Optional DSH skill: status checks, transcription, speech, engine switching, and troubleshooting references | DeepSeek Harness |
 
-Each subproject has its own Chinese/English README. For API details, parameters, and troubleshooting, see those docs.
-
-## Optional: DSH skill
-
-`.dsh/skills/voice-stack/` is a DeepSeek Harness skill that wraps the three services in ready-to-use commands: status checks, audio-file transcription, microphone dictation, TTS playback, ASR→TTS pipelines, engine switching, and troubleshooting. The `references/` directory documents the ASR, TTS, and Hub APIs.
-
-DSH discovers the skill automatically from the workspace; the three services work fine without it.
+The three services also work standalone; skill usage is defined by `SKILL.md`, while service details live in each subproject's README.
 
 ## Requirements
 

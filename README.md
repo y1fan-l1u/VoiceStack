@@ -1,12 +1,12 @@
 [中文](README.md) | [English](README.en.md)
 
-# Voice Stack — 本地 ASR + Kokoro TTS + Voice Hub
+# Voice Stack — 本地语音 DSH 技能
 
-Windows 上的本地语音三件套：**语音识别（ASR）→ 文字 → 语音合成（TTS）**，外加一个把两者串起来的网页中控台。
-三个服务都只监听 `127.0.0.1`，数据和音频不出本机。
+一个给 **DeepSeek Harness（DSH）** 用的本地语音技能：把「音频 → 文字 → 语音」整条链路封装成可以直接调用的命令。
+技能背后是三个本机服务（ASR、Kokoro TTS、Voice Hub），全部只监听 `127.0.0.1`，音频和文字不出本机。
 
 ```
-浏览器 / 你的程序
+DSH 技能 / 浏览器 / 你的程序
         │
         ├── HTTP ──► Voice Hub     :8790   （dashboard + /api 代理）
         │                 │
@@ -16,22 +16,44 @@ Windows 上的本地语音三件套：**语音识别（ASR）→ 文字 → 语�
         └── 也可以直接调用 ASR / TTS 的 HTTP 接口
 ```
 
-## 目录
+## 这个技能能做什么
+
+- 检查 ASR / TTS / Hub 是否在线，缺哪个服务
+- 把音频文件转成文字
+- 用麦克风听写，说完自动返回文字
+- 把文本合成语音，或直接播放出来
+- 把一段音频「复述」成另一段语音（ASR → TTS）
+- 切换 ASR 引擎、查看可用音色
+- 服务异常时给出诊断和排错线索
+
+调用细节、参数和返回格式见 `.dsh/skills/voice-stack/SKILL.md`。
+
+## 技能结构
+
+| 路径 | 作用 |
+|---|---|
+| `.dsh/skills/voice-stack/SKILL.md` | 技能入口：frontmatter、能力说明、调用规则 |
+| `.dsh/skills/voice-stack/references/` | ASR / TTS / Hub 的接口与运维参考 |
+| `.dsh/skills/voice-stack/scripts/voice.mjs` | 统一 CLI：`status` / `asr` / `listen` / `tts` / `say` / `pipeline` / `engines` / `voices` |
+| `.dsh/skills/voice-stack/scripts/serve.ps1` | 启动/停止三个本地服务 |
+
+## 作为 skill 使用
+
+在 DSH 中打开这个仓库的根目录作为工作区，DSH 会自动发现 `.dsh/skills/voice-stack/`，技能列表里显示为 `voice-stack`。
+
+要在别的工作区使用，把整个 `voice-stack/` 目录复制到目标工作区的 `.dsh/skills/` 下即可（没有 `skills` 目录就新建）。目标机器上仍需有这三个服务在默认端口运行；也可以把本仓库一起放到目标工作区。
+
+技能本身不加载模型，只通过 HTTP 调用下面三个本地服务；第一次使用前先按「快速开始」把服务启动起来。
+
+## 背后的三个服务
 
 | 路径 | 内容 | 运行环境 |
 |---|---|---|
 | `ASR/ASR API/` | 本地 STT 服务，`stt_server.py`，可插拔引擎（SenseVoice / whisper.cpp / 火山豆包） | Python 3.10+，零第三方依赖 |
 | `TTS/kokoro-tts-api-main/` | Kokoro-82M-v1.1-zh 语音合成 API（FastAPI + PyTorch），含 Node 网关 | Python 3.10+、Node.js 18+ |
 | `hub/` | Voice Hub：网页 dashboard，代理两个后端的接口 | Node.js 18+，零依赖 |
-| `.dsh/skills/voice-stack/` | 可选的 DSH 技能：状态检查、转写、朗读、引擎切换和排错参考 | DeepSeek Harness |
 
-各子项目都有独立的中英文 README，接口、参数和排错细节以子项目文档为准。
-
-## 可选：DSH 技能
-
-`.dsh/skills/voice-stack/` 是一个 DeepSeek Harness 技能，把三个服务封装成可直接调用的命令：状态检查、音频文件转写、麦克风听写、TTS 朗读、ASR→TTS 串联、引擎切换和排错；`references/` 下附带 ASR、TTS、Hub 的接口说明。
-
-使用 DSH 时会从工作区自动发现这个技能；不用 DSH 也完全不影响三个服务的运行。
+三个服务也可以脱离技能单独使用；技能用法以 `SKILL.md` 为准，三个服务的接口细节以各自 README 为准。
 
 ## 环境要求
 
