@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Node
+node/node_modules/
+node/.cache/
+node/scratch/
+
+# Model weights, caches, temp audio (large, machine specific)
+models/
+.tmp/
+logs/
+*.wav
+*.mp3
+!samples/*.wav
+!samples/*.mp3
+
+# Local config
+.env
+
+jieba.cache
+*.pyo
+

@@ -1,0 +1,522 @@
+{
+  "model": "hexgrad/Kokoro-82M-v1.1-zh",
+  "sample_rate": 24000,
+  "default": "zf_001",
+  "voices": [
+    {
+      "id": "zf_001",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_002",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_003",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_004",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_005",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_006",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_007",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_008",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_017",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_018",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_019",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_021",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_022",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_023",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_024",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_026",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_027",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_028",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_032",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_036",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_038",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_039",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_040",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_042",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_043",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_044",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_046",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_047",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_048",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_049",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_051",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_059",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_060",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_067",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_070",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_071",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_072",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_073",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_074",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_075",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_076",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_077",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_078",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_079",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_083",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_084",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_085",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_086",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_087",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_088",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_090",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_092",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_093",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_094",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zf_099",
+      "gender": "female",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_009",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_010",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_011",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_012",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_013",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_014",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_015",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_016",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_020",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_025",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_029",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_030",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_031",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_033",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_034",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_035",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_037",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_041",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_045",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_050",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_052",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_053",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_054",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_055",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_056",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_057",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_058",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_061",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_062",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_063",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_064",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_065",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_066",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_068",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_069",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_080",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_081",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_082",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_089",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_091",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_095",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_096",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_097",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_098",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "zm_100",
+      "gender": "male",
+      "lang": "zh"
+    },
+    {
+      "id": "af_maple",
+      "gender": "female",
+      "lang": "en"
+    },
+    {
+      "id": "af_sol",
+      "gender": "female",
+      "lang": "en"
+    },
+    {
+      "id": "bf_vale",
+      "gender": "female",
+      "lang": "en"
+    }
+  ]
+}

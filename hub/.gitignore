@@ -1,0 +1,6 @@
+data/config.json
+data/*.tmp
+test/.tmp/
+test/.visual/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,207 @@
+{
+  "_说明": [
+    "引擎配置。换模型 = 改这个文件，不用动代码。",
+    "路径相对本文件所在目录；也可写绝对路径。",
+    "",
+    "两种引擎类型：",
+    "  type=cmd  —— 每次调用起一个命令行程序。适合模型小、加载快的（SenseVoice / whisper.cpp）。",
+    "  type=http —— 调用一个常驻服务。适合模型大、不能反复加载的（Qwen3-ASR via llama-server）。",
+    "  type=volc-stream —— 火山「豆包流式语音识别」云端接口（WebSocket + 私有二进制协议）。",
+    "      字段：endpoint / resource_id / api_key / model / chunk_ms / pace_ms / request / headers",
+    "      api_key 也可写成 api_key_env: \"VOLC_API_KEY\" 从环境变量读，避免把 Key 写进文件。",
+    "      request 会合并进官方 request 参数（enable_itn / enable_punc / context 热词等）。",
+    "",
+    "cmd 的 args 里三个占位符：{audio} 音频、{model} 模型、{vad} VAD 模型。",
+    "  {vad} 留空字符串时，--vad 这一对参数会被自动省略。",
+    "  format: text = stdout 直接是文本；regex = 用 pattern 从输出里抓；source 可选 stderr。",
+    "",
+    "http 的字段：url / api / model / prompt / extract / headers / extra_body。",
+    "  api: openai-transcriptions | openai-chat | raw",
+    "  extract: 从 JSON 响应里取值的点号路径，如 text 或 choices.0.message.content",
+    "",
+    "改完重启服务，或调 POST /engine {\"name\":\"...\"} 热切换。"
+  ],
+  "active": "whisper-turbo-auto",
+  "engines": {
+    "sensevoice": {
+      "bin": "runtime/llama-funasr-sensevoice.exe",
+      "args": [
+        "-m",
+        "{model}",
+        "-a",
+        "{audio}",
+        "--vad",
+        "{vad}"
+      ],
+      "model": "models/sensevoice-small-q8.gguf",
+      "vad": "models/fsmn-vad.gguf",
+      "note": "SenseVoice-Small q8 · 242MB · 中文 CER 7.99% · 纯 CPU · 当前在用"
+    },
+    "sensevoice-f16": {
+      "bin": "runtime/llama-funasr-sensevoice.exe",
+      "args": [
+        "-m",
+        "{model}",
+        "-a",
+        "{audio}",
+        "--vad",
+        "{vad}"
+      ],
+      "model": "models/sensevoice-small-f16.gguf",
+      "vad": "models/fsmn-vad.gguf",
+      "note": "同模型 f16 档 · 470MB · 略准略慢（需自行下载）"
+    },
+    "paraformer": {
+      "bin": "runtime/llama-funasr-paraformer.exe",
+      "args": [
+        "-m",
+        "{model}",
+        "-a",
+        "{audio}",
+        "--vad",
+        "{vad}"
+      ],
+      "model": "models/paraformer-q8.gguf",
+      "vad": "models/fsmn-vad.gguf",
+      "note": "Paraformer q8 · 237MB · 中文 CER 9.78%（需自行下载）"
+    },
+    "whisper-turbo": {
+      "bin": "tools/Release/whisper-cli.exe",
+      "args": [
+        "-m",
+        "{model}",
+        "-f",
+        "{audio}",
+        "-l",
+        "zh",
+        "-nt",
+        "-t",
+        "8"
+      ],
+      "model": "models/ggml-large-v3-turbo-q5_0.bin",
+      "vad": "",
+      "note": "Whisper large-v3-turbo q5_0 · 547MB · 99 语种 + 翻译能力 · ⚠️ 本机 12~16 秒/次（比实时慢）"
+    },
+    "whisper-turbo-f16": {
+      "bin": "tools/Release/whisper-cli.exe",
+      "args": [
+        "-m",
+        "{model}",
+        "-f",
+        "{audio}",
+        "-l",
+        "zh",
+        "-nt",
+        "-t",
+        "8"
+      ],
+      "model": "models/ggml-large-v3-turbo.bin",
+      "vad": "",
+      "note": "同模型 f16 全精度 · 1549MB · 更准但更慢更占内存（需自行下载）",
+      "disabled": true
+    },
+    "whisper-turbo-auto": {
+      "bin": "tools/Release/whisper-cli.exe",
+      "args": [
+        "-m",
+        "{model}",
+        "-f",
+        "{audio}",
+        "-l",
+        "auto",
+        "-nt",
+        "-t",
+        "8"
+      ],
+      "model": "models/ggml-large-v3-turbo-q5_0.bin",
+      "vad": "",
+      "note": "同上，但自动检测语种（-l auto）—— 说外语或混说时用这个"
+    },
+    "doubao-stream": {
+      "type": "volc-stream",
+      "endpoint": "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_nostream",
+      "resource_id": "volc.seedasr.sauc.duration",
+      "model": "bigmodel",
+      "chunk_ms": 200,
+      "pace_ms": 0,
+      "timeout": 30,
+      "request": {
+        "enable_itn": true,
+        "enable_punc": true
+      },
+      "note": "火山豆包流式语音识别 2.0 · 小时版 · 云端 · 整段推完再出结果（准确率优先）· 实测 5.5s 音频 ≈2.0s",
+      "api_key_env": "VOLC_API_KEY"
+    },
+    "doubao-stream-realtime": {
+      "type": "volc-stream",
+      "endpoint": "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async",
+      "resource_id": "volc.seedasr.sauc.duration",
+      "model": "bigmodel",
+      "chunk_ms": 200,
+      "pace_ms": 0,
+      "timeout": 30,
+      "request": {
+        "enable_itn": true,
+        "enable_punc": true
+      },
+      "note": "同一个服务的双向流式优化版：边说边出字。本服务是「录完再发」，收益有限，留给要实时上屏的场景",
+      "api_key_env": "VOLC_API_KEY"
+    },
+    "qwen3-asr": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/v1/chat/completions",
+      "api": "openai-chat",
+      "model": "qwen3-asr",
+      "prompt": "请把这段音频转成文字。",
+      "extract": "choices.0.message.content",
+      "note": "Qwen3-ASR-0.6B · 767MB+204MB mmproj · 需先起 llama-server -hf ggml-org/Qwen3-ASR-0.6B-GGUF --port 8080"
+    },
+    "external-openai": {
+      "type": "http",
+      "url": "http://127.0.0.1:9000/v1/audio/transcriptions",
+      "api": "openai-transcriptions",
+      "model": "whisper-1",
+      "extract": "text",
+      "note": "示例：任何 OpenAI 兼容的转写服务（faster-whisper-server、whisper.cpp server 等）",
+      "disabled": true
+    },
+    "groq-whisper": {
+      "type": "http",
+      "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+      "api": "openai-transcriptions",
+      "model": "whisper-large-v3-turbo",
+      "extract": "text",
+      "headers": {
+        "Authorization": "Bearer 填你的key"
+      },
+      "note": "$0.04/小时 · 最便宜的云端选项 · 但最小计费10秒且境外节点需代理",
+      "disabled": true
+    },
+    "siliconflow": {
+      "type": "http",
+      "url": "https://api.siliconflow.cn/v1/audio/transcriptions",
+      "api": "openai-transcriptions",
+      "model": "FunAudioLLM/SenseVoiceSmall",
+      "extract": "text",
+      "headers": {
+        "Authorization": "Bearer 填你的key"
+      },
+      "note": "国内直连 · 有免费额度 · 跑的就是本地方案同款 SenseVoice 模型",
+      "disabled": true
+    },
+    "volcengine": {
+      "type": "http",
+      "url": "https://openspeech.bytedance.com/api/v3/auc/bigmodel/recognize/flash",
+      "api": "openai-transcriptions",
+      "model": "bigmodel",
+      "extract": "result.text",
+      "headers": {
+        "X-Api-App-Key": "填AppID",
+        "X-Api-Access-Key": "填AccessToken",
+        "X-Api-Resource-Id": "volc.bigasr.auc_turbo"
+      },
+      "note": "豆包语音·录音文件识别极速版 · 中文第一梯队 · 需在豆包语音控制台开通并拿 AppID/Token（端点与字段以控制台文档为准）",
+      "disabled": true
+    }
+  }
+}

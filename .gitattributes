@@ -1,0 +1,22 @@
+* text=auto
+
+# Windows 脚本保持 CRLF，跨平台脚本保持 LF
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+*.sh    text eol=lf
+*.py    text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+
+# 二进制文件不做行尾转换和差异比较
+*.wav   binary
+*.mp3   binary
+*.png   binary
+*.jpg   binary
+*.ico   binary
+*.dll   binary
+*.exe   binary
+*.gguf  binary
+*.bin   binary

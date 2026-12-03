@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kokoro TTS 调试台</title>
+<style>
+  :root { color-scheme: light dark; --bg:#0f1115; --card:#171a21; --fg:#e8eaf0; --muted:#9aa3b2; --accent:#5b8cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.6 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { color: var(--muted); margin: 0 0 24px; font-size: 13px; }
+  section { background: var(--card); border: 1px solid #262b36; border-radius: 12px; padding: 20px; }
+  textarea { width: 100%; min-height: 140px; resize: vertical; padding: 12px; border-radius: 8px;
+             border: 1px solid #2d333f; background: #0e1014; color: var(--fg); font: inherit; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; align-items: center; }
+  label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  select, input[type=number] { background:#0e1014; color:var(--fg); border:1px solid #2d333f; border-radius:6px; padding:6px 8px; font: inherit; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: progress; }
+  button.ghost { background: transparent; border: 1px solid #2d333f; color: var(--fg); font-weight: 500; }
+  audio { width: 100%; margin-top: 16px; }
+  .stat { color: var(--muted); font-size: 12.5px; margin-top: 10px; min-height: 18px; white-space: pre-wrap; }
+  .err { color: #ff7b72; }
+  .api { margin-top: 22px; font-size: 12.5px; color: var(--muted); }
+  code { background:#0e1014; padding: 2px 6px; border-radius: 4px; color:#c6d0ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kokoro-82M-v1.1-zh · TTS 调试台</h1>
+  <p class="sub">本页只是测试工具；其它程序直接调用 <code>POST /v1/tts</code> 即可。</p>
+  <section>
+    <textarea id="text" placeholder="输入要朗读的文本，例如：你好，欢迎使用语音合成接口。">语音合成，就是把文字变成声音。这个接口接收一段文本，返回一段音频。</textarea>
+    <div class="row">
+      <label>音色 <select id="voice"></select></label>
+      <label>语速 <input id="speed" type="number" value="1.0" min="0.5" max="2.0" step="0.05" style="width:76px"></label>
+      <label>格式 <select id="format"><option value="wav">wav</option><option value="mp3">mp3</option></select></label>
+      <button id="go">合成并播放</button>
+      <button id="dl" class="ghost" disabled>下载</button>
+    </div>
+    <audio id="player" controls></audio>
+    <div class="stat" id="stat"></div>
+    <div class="api">调用方式：<code>curl -X POST http://127.0.0.1:8020/v1/tts -H "Content-Type: application/json" -d '{"text":"你好"}' --output out.wav</code></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let lastUrl = null;
+
+async function loadVoices() {
+  const sel = $('voice');
+  try {
+    const r = await fetch('/v1/voices');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    sel.innerHTML = '';
+    for (const v of data.voices) {
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = `${v.id} · ${v.gender === 'female' ? '女' : '男'} · ${v.lang}`;
+      if (v.id === data.default) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  } catch (e) {
+    sel.innerHTML = '<option value="zf_001">zf_001</option>';
+  }
+}
+
+async function synthesize() {
+  const text = $('text').value.trim();
+  if (!text) return;
+  const body = { text, voice: $('voice').value, speed: Number($('speed').value) || 1.0, format: $('format').value };
+  $('go').disabled = true; $('dl').disabled = true;
+  $('stat').textContent = '合成中…';
+  const t0 = performance.now();
+  try {
+    const r = await fetch('/v1/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) {
+      const detail = await r.text();
+      throw new Error(`HTTP ${r.status} ${detail.slice(0, 300)}`);
+    }
+    const blob = await r.blob();
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    $('player').src = lastUrl;
+    $('player').play().catch(() => {});
+    $('dl').disabled = false;
+    const dur = r.headers.get('X-Audio-Duration');
+    const synth = r.headers.get('X-Synth-Seconds');
+    const reqId = r.headers.get('X-Request-Id');
+    $('stat').textContent = `音频 ${dur}s · 合成 ${synth}s · 端到端 ${((performance.now() - t0) / 1000).toFixed(2)}s · 请求 ${reqId}`;
+  } catch (e) {
+    $('stat').innerHTML = '<span class="err">失败：' + e.message + '</span>';
+  } finally {
+    $('go').disabled = false;
+  }
+}
+
+$('go').addEventListener('click', synthesize);
+$('dl').addEventListener('click', () => {
+  if (!lastUrl) return;
+  const a = document.createElement('a');
+  a.href = lastUrl;
+  a.download = `tts-${Date.now()}.${$('format').value}`;
+  a.click();
+});
+$('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) synthesize(); });
+loadVoices();
+</script>
+</body>
+</html>

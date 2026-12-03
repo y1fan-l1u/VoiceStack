@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Voice Hub — 用一个 dashboard 调用 ASR 与 Kokoro TTS">
+  <title>Voice Hub · 语音中控台</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Voice Hub 首页" data-i18n-aria-label="brand.home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 8v8"/><path d="M20 11v2"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Voice Hub</strong>
+          <small data-i18n="brand.tagline">语音中控台 · ASR + Kokoro TTS</small>
+        </span>
+      </a>
+
+      <div class="status-strip" aria-label="上游服务状态" data-i18n-aria-label="top.status">
+        <button type="button" class="status-pill is-off" id="pill-asr" title="点击刷新状态" data-i18n-title="top.refreshHint">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="pill-label">ASR</span>
+          <span class="pill-state" id="pill-asr-state" data-i18n="status.checking">检测中</span>
+        </button>
+        <button type="button" class="status-pill is-off" id="pill-tts" title="点击刷新状态" data-i18n-title="top.refreshHint">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="pill-label">TTS</span>
+          <span class="pill-state" id="pill-tts-state" data-i18n="status.checking">检测中</span>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="界面语言" data-i18n-aria-label="lang.group">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="refreshBtn" title="刷新状态" aria-label="刷新状态" data-i18n-title="top.refresh" data-i18n-aria-label="top.refresh">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+          </svg>
+        </button>
+        <button type="button" class="btn ghost" id="settingsBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+          <span data-i18n="top.settings">设置</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- ============================== ASR ============================== -->
+      <section class="panel panel-asr" id="asrPanel" aria-labelledby="asrTitle">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="tag tag-asr">ASR</span>
+            <h2 id="asrTitle" data-i18n="asr.title">语音识别</h2>
+          </div>
+          <span class="service-note" id="asrModel" data-i18n="common.disconnected">未连接</span>
+        </div>
+        <p class="panel-sub" data-i18n="asr.sub">麦克风 → 文字。录音发生在 ASR 服务所在的那台机器上。</p>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="engineSelect" data-i18n="asr.engine">引擎</label>
+            <span class="hint" id="engineHint" data-i18n="asr.engineLoading">正在读取…</span>
+          </div>
+          <div class="input-row">
+            <select id="engineSelect" class="select" disabled></select>
+            <button type="button" class="btn" id="switchEngineBtn" data-i18n="asr.switch" disabled>切换</button>
+          </div>
+        </div>
+
+        <div class="params" role="group" aria-label="聆听参数" data-i18n-aria-label="asr.paramsAria">
+          <div class="param">
+            <div class="param-head">
+              <label for="p-max_seconds" data-i18n="asr.maxSeconds">最长录音</label>
+              <output id="o-max_seconds" for="p-max_seconds">15 秒</output>
+            </div>
+            <input type="range" id="p-max_seconds" min="3" max="60" step="1" value="15">
+            <div class="param-scale"><span data-i18n="asr.scale.maxSecMin">3 秒</span><span data-i18n="asr.scale.maxSecMax">60 秒</span></div>
+          </div>
+          <div class="param">
+            <div class="param-head">
+              <label for="p-silence_ms" data-i18n="asr.silence">静音判定</label>
+              <output id="o-silence_ms" for="p-silence_ms">800 ms</output>
+            </div>
+            <input type="range" id="p-silence_ms" min="200" max="3000" step="50" value="800">
+            <div class="param-scale"><span data-i18n="asr.scale.silenceMin">200 ms</span><span data-i18n="asr.scale.silenceMax">3 秒</span></div>
+          </div>
+          <div class="param">
+            <div class="param-head">
+              <label for="p-min_speech_ms" data-i18n="asr.minSpeech">最短语音</label>
+              <output id="o-min_speech_ms" for="p-min_speech_ms">200 ms</output>
+            </div>
+            <input type="range" id="p-min_speech_ms" min="50" max="1000" step="50" value="200">
+            <div class="param-scale"><span data-i18n="asr.scale.minSpeechMin">50 ms</span><span data-i18n="asr.scale.minSpeechMax">1 秒</span></div>
+          </div>
+          <div class="param">
+            <div class="param-head">
+              <label for="p-start_timeout" data-i18n="asr.startTimeout">等待开口</label>
+              <output id="o-start_timeout" for="p-start_timeout">8 秒</output>
+            </div>
+            <input type="range" id="p-start_timeout" min="1" max="30" step="1" value="8">
+            <div class="param-scale"><span data-i18n="asr.scale.startTimeoutMin">1 秒</span><span data-i18n="asr.scale.startTimeoutMax">30 秒</span></div>
+          </div>
+        </div>
+        <div class="param-actions">
+          <button type="button" class="link-btn" id="resetAsrParams" data-i18n="asr.resetParams">恢复默认参数</button>
+        </div>
+
+        <div class="listen-zone">
+          <button type="button" class="btn primary big" id="listenBtn" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/>
+              <path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/>
+            </svg>
+            <span id="listenBtnText" data-i18n="asr.listen">开始聆听</span>
+          </button>
+          <div class="listening-hud" id="listeningHud" hidden>
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span class="hud-time" id="listenTimer">0.0 秒</span>
+            <span class="hud-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <button type="button" class="link-btn danger" id="cancelListenBtn" data-i18n="asr.cancel">取消</button>
+          </div>
+        </div>
+        <p class="hint center" id="listenHint" data-i18n="asr.listenHint">点一下，然后开始说话；停顿一会儿会自动结束。</p>
+
+        <div class="result-block">
+          <div class="result-head">
+            <span class="result-label" data-i18n="asr.result">识别结果</span>
+            <div class="result-actions">
+              <button type="button" class="icon-btn sm" id="speakAsrBtn" title="朗读识别结果（送入 TTS 并直接合成）" aria-label="朗读识别结果" data-i18n-title="asr.speakTitle" data-i18n-aria-label="asr.speakAria" disabled>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+              </button>
+              <button type="button" class="icon-btn sm" id="copyAsrBtn" title="复制结果" aria-label="复制结果" data-i18n-title="asr.copyTitle" data-i18n-aria-label="asr.copyTitle" disabled>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              </button>
+              <button type="button" class="icon-btn sm" id="clearAsrBtn" title="清空结果" aria-label="清空结果" data-i18n-title="asr.clearTitle" data-i18n-aria-label="asr.clearTitle">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <textarea id="asrResult" class="result-text" rows="3" readonly placeholder="识别结果会出现在这里" data-i18n-placeholder="asr.placeholder"></textarea>
+          <div class="meta-row" id="asrMeta"></div>
+          <div class="result-foot">
+            <label class="switch-row" title="打开后，识别成功就会把文字送到右侧 TTS 并直接合成、播放" data-i18n-title="asr.autoSpeakTitle">
+              <input type="checkbox" id="autoSpeakToggle">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="switch-label" data-i18n="asr.autoSpeak">识别后自动朗读</span>
+            </label>
+            <span class="hint" id="autoSpeakHint" data-i18n="asr.autoSpeakHint">文字会送进右侧 TTS；也可以点右上角喇叭按钮朗读这一次的结果。</span>
+          </div>
+        </div>
+
+        <div class="divider"><span data-i18n="asr.divider">或者，转写已有音频</span></div>
+        <div class="file-drop" id="fileDrop">
+          <input type="file" id="audioFile" accept=".wav,.mp3,.flac,audio/*" hidden>
+          <div class="file-info">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+            <span id="fileName" data-i18n="asr.fileHint">支持 wav / mp3 / flac</span>
+          </div>
+          <div class="file-actions">
+            <button type="button" class="btn ghost sm" id="pickFileBtn" data-i18n="asr.pickFile">选择文件</button>
+            <button type="button" class="btn sm" id="transcribeBtn" data-i18n="asr.transcribe" disabled>转写</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n-html="asr.tip">提示：<code>/listen</code> 用的是 ASR 服务所在电脑的麦克风。如果 dashboard 是从别的电脑打开的，请用上面的文件转写。</p>
+      </section>
+
+      <!-- ============================== TTS ============================== -->
+      <section class="panel panel-tts" id="ttsPanel" aria-labelledby="ttsTitle">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="tag tag-tts">TTS</span>
+            <h2 id="ttsTitle" data-i18n="tts.title">语音合成</h2>
+          </div>
+          <span class="service-note" id="ttsModel" data-i18n="common.disconnected">未连接</span>
+        </div>
+        <p class="panel-sub" data-i18n="tts.sub">Kokoro-82M-v1.1-zh · 24 kHz 原生 · 支持中英混排。</p>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="ttsText" data-i18n="tts.text">要朗读的文字</label>
+            <span class="char-count" id="charCount">0 / 2000</span>
+          </div>
+          <textarea id="ttsText" class="text-input" rows="5" maxlength="2000" placeholder="输入一句话，例如：你好，欢迎使用语音中控台。&#10;Ctrl + Enter 快速合成" data-i18n-placeholder="tts.placeholder"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="voiceSelect" data-i18n="tts.voice">音色</label>
+            <span class="hint" id="voiceHint">—</span>
+          </div>
+          <div class="input-row">
+            <select id="voiceSelect" class="select" disabled></select>
+            <button type="button" class="btn ghost" id="randomVoiceBtn" title="随机换一个音色" aria-label="随机音色" data-i18n-title="tts.randomVoice" data-i18n-aria-label="tts.randomVoiceAria" disabled>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="param">
+          <div class="param-head">
+            <label for="p-speed" data-i18n="tts.speed">语速</label>
+            <output id="o-speed" for="p-speed">1.00×</output>
+          </div>
+          <input type="range" id="p-speed" min="0.5" max="2" step="0.05" value="1">
+          <div class="chips" id="speedPresets" aria-label="语速快捷值" data-i18n-aria-label="tts.speedAria">
+            <button type="button" class="chip-btn" data-speed="0.8">0.8×</button>
+            <button type="button" class="chip-btn" data-speed="1">1.0×</button>
+            <button type="button" class="chip-btn" data-speed="1.2">1.2×</button>
+            <button type="button" class="chip-btn" data-speed="1.5">1.5×</button>
+          </div>
+        </div>
+
+        <div class="field two-col">
+          <div>
+            <label class="plain-label" data-i18n="tts.format">输出格式</label>
+            <div class="segmented" id="formatGroup" role="radiogroup" aria-label="音频格式" data-i18n-aria-label="tts.formatAria">
+              <button type="button" data-format="wav" class="active" role="radio" aria-checked="true">WAV</button>
+              <button type="button" data-format="mp3" role="radio" aria-checked="false">MP3</button>
+            </div>
+          </div>
+          <div>
+            <label class="plain-label" for="sampleRateSelect" data-i18n="tts.sampleRate">采样率</label>
+            <select id="sampleRateSelect" class="select">
+              <option value="24000" data-i18n="tts.rateNative">24 kHz（原生）</option>
+              <option value="16000">16 kHz</option>
+              <option value="22050">22.05 kHz</option>
+              <option value="44100">44.1 kHz</option>
+              <option value="48000">48 kHz</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="listen-zone">
+          <button type="button" class="btn primary big" id="ttsBtn" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+            </svg>
+            <span id="ttsBtnText" data-i18n="tts.synth">合成语音</span>
+          </button>
+        </div>
+        <p class="hint center" data-i18n="tts.hint">合成完会自动播放；长文本会被自动切句，需要多等一会儿。</p>
+
+        <div class="player-block" id="playerBlock" hidden>
+          <audio id="player" controls preload="metadata"></audio>
+          <div class="player-foot">
+            <div class="meta-row" id="ttsMeta"></div>
+            <a class="btn ghost sm" id="downloadLink" download data-i18n="tts.download">下载音频</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel log-panel" aria-labelledby="logTitle">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="tag tag-log">LOG</span>
+          <h2 id="logTitle" data-i18n="log.title">活动日志</h2>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="link-btn" id="copyLogBtn" data-i18n="log.copyAll">复制全部</button>
+          <button type="button" class="link-btn" id="clearLogBtn" data-i18n="log.clear">清空</button>
+        </div>
+      </div>
+      <div class="log-list" id="logList" aria-live="polite">
+        <div class="log-empty" id="logEmpty" data-i18n="log.empty">还没有请求。操作上面的按钮，这里会记下每一条调用和耗时。</div>
+      </div>
+    </section>
+
+    <footer class="footer" data-i18n-html="footer.text">
+      Voice Hub v1.2 · 只做本地转发，不保存音频 · 配置写入 <code>data/config.json</code>
+    </footer>
+  </div>
+
+  <dialog id="settingsDialog" class="dialog" aria-labelledby="settingsTitle">
+    <form id="settingsForm" class="dialog-body" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <h2 id="settingsTitle" data-i18n="settings.title">连接设置</h2>
+          <p class="dialog-sub" data-i18n="settings.sub">指向两个服务的地址。保存后立即生效，不需要重启。</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="关闭设置" data-i18n-aria-label="settings.close">×</button>
+      </div>
+
+      <div class="field">
+        <label for="asrBaseInput" data-i18n="settings.asrBase">ASR 服务地址</label>
+        <input id="asrBaseInput" class="text-input" type="url" placeholder="http://127.0.0.1:8765" spellcheck="false" autocomplete="off">
+        <p class="hint" id="asrBaseHint" data-i18n="settings.asrBaseHint">默认 http://127.0.0.1:8765</p>
+      </div>
+
+      <div class="field">
+        <label for="ttsBaseInput" data-i18n="settings.ttsBase">TTS 服务地址</label>
+        <input id="ttsBaseInput" class="text-input" type="url" placeholder="http://127.0.0.1:8020" spellcheck="false" autocomplete="off">
+        <p class="hint" id="ttsBaseHint" data-i18n="settings.ttsBaseHint">默认 http://127.0.0.1:8020</p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="ttsKeyInput"><span data-i18n="settings.key">TTS API Key</span> <span class="hint" data-i18n="settings.optional">可选</span></label>
+          <button type="button" class="link-btn" id="clearKeyBtn" data-i18n="settings.clearKey" hidden>清除已保存的 Key</button>
+        </div>
+        <div class="input-row">
+          <input id="ttsKeyInput" class="text-input" type="password" placeholder="留空表示不修改" data-i18n-placeholder="settings.keyPlaceholder" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn ghost" id="toggleKeyBtn" data-i18n="settings.showKey">显示</button>
+        </div>
+        <p class="hint" id="ttsKeyHint" data-i18n="settings.keyHintEmpty">TTS 服务没有设置 TTS_API_KEYS 时留空即可。</p>
+      </div>
+
+      <div class="field">
+        <label for="timeoutInput" data-i18n="settings.timeout">请求超时（秒）</label>
+        <input id="timeoutInput" class="text-input" type="number" min="1" max="600" step="1" value="300">
+        <p class="hint" data-i18n="settings.timeoutHint">长文本合成可以适当调大。默认 300 秒。</p>
+      </div>
+
+      <div class="test-results" id="testResults" hidden></div>
+      <p class="settings-error" id="settingsError" role="alert" hidden></p>
+      <p class="hint config-path"><span data-i18n="settings.configFile">配置文件：</span><code id="configPath">data/config.json</code></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="resetSettingsBtn" data-i18n="settings.reset">恢复默认</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="cancelSettingsBtn" data-i18n="common.cancel">取消</button>
+        <button type="button" class="btn primary" id="saveSettingsBtn" data-i18n="settings.save">保存并测试</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
