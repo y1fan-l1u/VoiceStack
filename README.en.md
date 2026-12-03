@@ -23,8 +23,15 @@ Browser / your app
 | `ASR/ASR API/` | Local STT service, `stt_server.py`, pluggable engines (SenseVoice / whisper.cpp / Volcano Doubao) | Python 3.10+, no third-party dependencies |
 | `TTS/kokoro-tts-api-main/` | Kokoro-82M-v1.1-zh speech synthesis API (FastAPI + PyTorch), including a Node gateway | Python 3.10+, Node.js 18+ |
 | `hub/` | Voice Hub: web dashboard that proxies both backends | Node.js 18+, no dependencies |
+| `.dsh/skills/voice-stack/` | Optional DSH skill: status checks, transcription, speech, engine switching, and troubleshooting references | DeepSeek Harness |
 
 Each subproject has its own Chinese/English README. For API details, parameters, and troubleshooting, see those docs.
+
+## Optional: DSH skill
+
+`.dsh/skills/voice-stack/` is a DeepSeek Harness skill that wraps the three services in ready-to-use commands: status checks, audio-file transcription, microphone dictation, TTS playback, ASR→TTS pipelines, engine switching, and troubleshooting. The `references/` directory documents the ASR, TTS, and Hub APIs.
+
+DSH discovers the skill automatically from the workspace; the three services work fine without it.
 
 ## Requirements
 

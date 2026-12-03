@@ -23,8 +23,15 @@ Windows 上的本地语音三件套：**语音识别（ASR）→ 文字 → 语�
 | `ASR/ASR API/` | 本地 STT 服务，`stt_server.py`，可插拔引擎（SenseVoice / whisper.cpp / 火山豆包） | Python 3.10+，零第三方依赖 |
 | `TTS/kokoro-tts-api-main/` | Kokoro-82M-v1.1-zh 语音合成 API（FastAPI + PyTorch），含 Node 网关 | Python 3.10+、Node.js 18+ |
 | `hub/` | Voice Hub：网页 dashboard，代理两个后端的接口 | Node.js 18+，零依赖 |
+| `.dsh/skills/voice-stack/` | 可选的 DSH 技能：状态检查、转写、朗读、引擎切换和排错参考 | DeepSeek Harness |
 
 各子项目都有独立的中英文 README，接口、参数和排错细节以子项目文档为准。
+
+## 可选：DSH 技能
+
+`.dsh/skills/voice-stack/` 是一个 DeepSeek Harness 技能，把三个服务封装成可直接调用的命令：状态检查、音频文件转写、麦克风听写、TTS 朗读、ASR→TTS 串联、引擎切换和排错；`references/` 下附带 ASR、TTS、Hub 的接口说明。
+
+使用 DSH 时会从工作区自动发现这个技能；不用 DSH 也完全不影响三个服务的运行。
 
 ## 环境要求
 

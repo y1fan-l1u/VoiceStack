@@ -56,6 +56,9 @@ desktop.ini
 *.local.json
 
 # ---- 编辑器 / 助手本地文件 ---------------------------------------------------
-/.dsh/
+# 只保留可复用的 voice-stack 技能，.dsh 的其他本地状态不入库
+/.dsh/*
+!/.dsh/skills/
+!/.dsh/skills/**
 /.vscode/
 /.idea/
