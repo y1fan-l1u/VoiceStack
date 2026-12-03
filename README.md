@@ -1,3 +1,5 @@
+[中文](README.md) | [English](README.en.md)
+
 # Voice Stack — 本地 ASR + Kokoro TTS + Voice Hub
 
 Windows 上的本地语音三件套：**语音识别（ASR）→ 文字 → 语音合成（TTS）**，外加一个把两者串起来的网页中控台。
