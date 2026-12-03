@@ -104,19 +104,6 @@ start.bat
 | TTS Node 网关 | http://127.0.0.1:8030 | `NODE_TTS_PORT` 环境变量 |
 | Voice Hub | http://127.0.0.1:8790 | `HUB_PORT` 环境变量 |
 
-## 仓库里为什么没有模型和 `.venv`
-
-GitHub 单文件上限 100 MB、仓库建议不超过 1 GB，而模型权重和虚拟环境动辄 1–2 GB。
-因此本仓库只收录源码、脚本和文档，以下内容在本地生成或下载：
-
-- `ASR/ASR API/models/` — 用 `node download-models.mjs` 重新下载
-- `TTS/kokoro-tts-api-main/models/` — 首次启动 TTS 时自动下载
-- `TTS/kokoro-tts-api-main/.venv/` — 运行 `install.bat` 重建
-- `.tmp/`、`__pycache__/`、日志等运行产物
-- 项目报告与本地密钥配置
-
-`.gitignore` 已经处理好这些排除规则；删除或修改它之前，先确认不会把大文件或密钥带进提交。
-
 ## 来源与许可
 
 - Kokoro-82M-v1.1-zh 模型：<https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh>（Apache-2.0）

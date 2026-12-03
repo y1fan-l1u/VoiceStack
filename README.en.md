@@ -104,19 +104,6 @@ Open <http://127.0.0.1:8790>. The Hub only proxies requests; if ASR or TTS is do
 | TTS Node gateway | http://127.0.0.1:8030 | `NODE_TTS_PORT` env var |
 | Voice Hub | http://127.0.0.1:8790 | `HUB_PORT` env var |
 
-## Why models and `.venv` are not in the repo
-
-GitHub caps individual files at 100 MB and recommends keeping repositories under 1 GB, while model weights and virtual environments easily reach 1–2 GB.
-This repo therefore contains only source, scripts, and docs. These items are generated or downloaded locally:
-
-- `ASR/ASR API/models/` — re-download with `node download-models.mjs`
-- `TTS/kokoro-tts-api-main/models/` — downloaded automatically on the first TTS start
-- `TTS/kokoro-tts-api-main/.venv/` — recreate with `install.bat`
-- `.tmp/`, `__pycache__/`, logs, and other runtime artifacts
-- Project reports and local secret/config files
-
-`.gitignore` already encodes these rules. Before deleting or editing it, make sure no large file or secret can slip into a commit.
-
 ## Sources and licenses
 
 - Kokoro-82M-v1.1-zh model: <https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh> (Apache-2.0)
